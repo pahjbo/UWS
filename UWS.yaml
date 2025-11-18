@@ -1,0 +1,34 @@
+---
+title:  'Universal Worker Service Pattern'
+author:
+  - P. A. Harrison
+  - G. Rixon
+editor:
+  - P. A. Harrison
+abstract: |
+  The Universal Worker Service (UWS) pattern defines how to 
+  manage asynchronous execution of jobs on a service. 
+  Any application of the pattern defines a family of related services with 
+  a common service contract. Possible uses of the pattern are also described.
+
+ivoagroup: Grid Services
+
+previous_versions:
+  - version: Recommendation v1.0 2010-10-10
+    url: http://www.ivoa.net/documents/UWS/20101010/
+  - version: Working Draft v1.1 2014-05-27
+    url: http://www.ivoa.net/documents/UWS/20140527/
+  - version: Working Draft v1.1  2014-09-30]
+    url: (http://www.ivoa.net/documents/UWS/20140930/
+  - version: Working Draft v1.1 2015-06-15
+    url: http://www.ivoa.net/documents/UWS/20150615/
+  - version: Proposed Recommendation v1.1 2015-06-26
+    url: http://www.ivoa.net/documents/UWS/20150626/
+  - version: Proposed Recommendation v1.1  2015-11-30
+    url: http://www.ivoa.net/documents/UWS/20151130/
+  - version: Proposed Recommendation v1.1  2016-05-05
+    url: http://www.ivoa.net/documents/UWS/20160505/
+
+toc-depth: 4
+
+---
