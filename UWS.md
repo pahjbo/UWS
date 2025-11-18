@@ -1,4 +1,4 @@
-## Acknowledgements {#acknowledgements -}
+# Acknowledgements {#acknowledgements -}
 
 The need for the UWS pattern was inspired by AstroGrid's Common
 Execution Architecture and particularly by discussions with Noel
@@ -676,9 +676,10 @@ The representation of a Job is as specified by the
 [[#UWSSchema](#UWSSchema)]{.xref}. An example of such a job instance is
 shown below
 
-<div>
+```{.xml include="UWSJobInstance.xml"}
+```
 
-</div>
+
 
 The [\<job\>]{.xmlelement} element has placeholders of all of the
 standard UWS objects, and in addition there is a
@@ -771,7 +772,6 @@ tree at /{jobs}/{job-id}/parameters/{parameter-name}, and then described
 as a \"byReference\" parameter in the [\<job\>]{.xmlelement} XML
 description.
 
- 
 
 #### [Deleting a Job]{#d1e1390}
 
@@ -839,7 +839,7 @@ The response to this request must have code 303 "See other" and the
 Location header of the response must point to the /{jobs}/{job-id} URI
 so that the client receives the phase that the job has been set to.
 
-<div>
+
 
 []{.section}
 
@@ -858,7 +858,7 @@ in the diagram) that is described further in section
 [[#blocking](#blocking)]{.xref}[.\
 ]{.section}
 
-</div>
+
 
 # [Security Considerations (normative)]{#security}
 
@@ -1083,7 +1083,8 @@ client, as noted in stage 3 above. This is usually not a problem for
 compatibility with existing version 1.0 DAL services as they typically
 return a single VOTable containing references to the desired data.
 
-## []{#Appendices}Appendices
+\appendix
+# Appendices{#Appendices -}
 
 # [Updates from previous versions]{#Updates}
 
@@ -1132,14 +1133,14 @@ be used as a URL for the schema.) This location should represent the
 definitive source, the schema is reproduced below only for completeness
 of this document.
 
-<div>
+<!-- this does not use listings in latex unless --syntax-highlighting="idiomatic" -->
+<!-- FIXME - need font smaller for latex -->
+```{.xml include="UWS.xsd" fontsize="\small" }
+```
 
-</div>
 
-:::: section-nonum'
-## []{#References}References
+# References{#References -}
 
-<div>
 
 [\[std:rfc2119\] Bradner, S.]{#std:rfc2119}
 
@@ -1168,7 +1169,6 @@ Recommendation}, 2009.
 [Table Access Protocol](http://www.ivoa.net/Documents/TAP/). {IVOA
 Recommendation}, 2010.
 
- 
 
 [\[fielding00\] Roy Thomas Fielding.]{#fielding00}
 
@@ -1246,7 +1246,3 @@ Dave Morris]{#std:stdregext}
 Standards, Version 1.0](http://www.ivoa.net/Documents/StandardsRegExt/),
 2012.
 
- 
-
-</div>
-::::

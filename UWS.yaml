@@ -18,7 +18,7 @@ previous_versions:
     url: http://www.ivoa.net/documents/UWS/20101010/
   - version: Working Draft v1.1 2014-05-27
     url: http://www.ivoa.net/documents/UWS/20140527/
-  - version: Working Draft v1.1  2014-09-30]
+  - version: Working Draft v1.1  2014-09-30
     url: (http://www.ivoa.net/documents/UWS/20140930/
   - version: Working Draft v1.1 2015-06-15
     url: http://www.ivoa.net/documents/UWS/20150615/
@@ -30,5 +30,8 @@ previous_versions:
     url: http://www.ivoa.net/documents/UWS/20160505/
 
 toc-depth: 4
+
+geometry:
+  - margin=0.75in
 
 ---

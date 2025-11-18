@@ -40,7 +40,7 @@ $(DOCNAME).md: UWStmp.xml htmlTranslate.xslt
 -include ivoatex/Makefile
 
 $(DOCNAME).tex: $(DOCNAME).md
-	pandoc -s -f markdown+header_attributes -t latex -V colorlinks=true -N  --template=ivoatex/pandoc/latex.template  -o $@ UWS.yaml $<
+	pandoc -s -f markdown -t latex -V colorlinks=true -N  --template=ivoatex/pandoc/latex.template --lua-filter=ivoatex/pandoc/include-code-files.lua -o $@ UWS.yaml $<
 
 ivoatex/Makefile:
 	@echo "*** ivoatex submodule not found.  Initialising submodules."
