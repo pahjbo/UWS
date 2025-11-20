@@ -640,7 +640,7 @@ order possibly to reduce such a large number of jobs in the job list,
 the server should respond to a request from the client to filter the
 jobs shown by using URL query parameter on the PHASE for example
 
-``` {xml:space="preserve"}
+``` 
 /{jobs}?PHASE=EXECUTING
 ```
 
@@ -1135,7 +1135,8 @@ of this document.
 
 <!-- this does not use listings in latex unless --syntax-highlighting="idiomatic" -->
 <!-- FIXME - need font smaller for latex -->
-```{.xml include="UWS.xsd" fontsize="\small" }
+
+```{.xml include="UWS.xsd"}
 ```
 
 
