@@ -1,0 +1,693 @@
+---
+openapi: 3.0.3
+info:
+  title: UWSServer API
+  version: 1.0.0-SNAPSHOT
+tags:
+- name: UWSserver
+  description: The standard UWS endpoints
+- name: VOSI
+  description: the standard VOSI endpoints
+paths:
+  /VOSI/capabilities:
+    get:
+      tags:
+      - VOSI
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/Capabilities"
+  /jobs:
+    get:
+      tags:
+      - UWSserver
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/Jobs"
+    post:
+      tags:
+      - UWSserver
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/Job"
+  /jobs/{jobid}:
+    get:
+      tags:
+      - UWSserver
+      parameters:
+      - name: jobid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/Job"
+  /jobs/{jobid}/destruction:
+    get:
+      tags:
+      - UWSserver
+      parameters:
+      - name: jobid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                type: string
+  /jobs/{jobid}/error:
+    get:
+      tags:
+      - UWSserver
+      parameters:
+      - name: jobid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                type: string
+  /jobs/{jobid}/executionduration:
+    get:
+      tags:
+      - UWSserver
+      parameters:
+      - name: jobid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                format: int32
+                type: integer
+  /jobs/{jobid}/owner:
+    get:
+      tags:
+      - UWSserver
+      parameters:
+      - name: jobid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                type: string
+  /jobs/{jobid}/parameters:
+    get:
+      tags:
+      - UWSserver
+      parameters:
+      - name: jobid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/Parameters"
+  /jobs/{jobid}/phase:
+    get:
+      tags:
+      - UWSserver
+      parameters:
+      - name: jobid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/ExecutionPhase"
+  /jobs/{jobid}/quote:
+    get:
+      tags:
+      - UWSserver
+      parameters:
+      - name: jobid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                type: string
+  /jobs/{jobid}/results:
+    get:
+      tags:
+      - UWSserver
+      parameters:
+      - name: jobid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/Results"
+components:
+  schemas:
+    AccessURL:
+      type: object
+      properties:
+        value:
+          type: string
+        use:
+          type: string
+          xml:
+            attribute: true
+    Capabilities:
+      type: object
+      properties:
+        capabilities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Capability"
+          xml:
+            name: capability
+      xml:
+        name: capabilities
+    Capability:
+      type: object
+      properties:
+        validationLevels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Validation"
+          xml:
+            name: validationLevel
+        description:
+          type: string
+        interfaces:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceInterface"
+          xml:
+            name: interface
+        standardID:
+          type: string
+          xml:
+            attribute: true
+    DOMConfiguration:
+      type: object
+      properties:
+        parameterNames:
+          $ref: "#/components/schemas/DOMStringList"
+    DOMImplementation:
+      type: object
+    DOMStringList:
+      type: object
+      properties:
+        length:
+          format: int32
+          type: integer
+    Document:
+      type: object
+      properties:
+        nodeName:
+          type: string
+        nodeValue:
+          type: string
+        nodeType:
+          type: integer
+        parentNode:
+          $ref: "#/components/schemas/Node"
+        childNodes:
+          $ref: "#/components/schemas/NodeList"
+        firstChild:
+          $ref: "#/components/schemas/Node"
+        lastChild:
+          $ref: "#/components/schemas/Node"
+        previousSibling:
+          $ref: "#/components/schemas/Node"
+        nextSibling:
+          $ref: "#/components/schemas/Node"
+        attributes:
+          $ref: "#/components/schemas/NamedNodeMap"
+        ownerDocument:
+          $ref: "#/components/schemas/Document"
+        namespaceURI:
+          type: string
+        prefix:
+          type: string
+        localName:
+          type: string
+        baseURI:
+          type: string
+        textContent:
+          type: string
+        doctype:
+          $ref: "#/components/schemas/DocumentType"
+        implementation:
+          $ref: "#/components/schemas/DOMImplementation"
+        documentElement:
+          $ref: "#/components/schemas/Element"
+        inputEncoding:
+          type: string
+        xmlEncoding:
+          type: string
+        xmlStandalone:
+          type: boolean
+        xmlVersion:
+          type: string
+        strictErrorChecking:
+          type: boolean
+        documentURI:
+          type: string
+        domConfig:
+          $ref: "#/components/schemas/DOMConfiguration"
+    DocumentType:
+      type: object
+      properties:
+        nodeName:
+          type: string
+        nodeValue:
+          type: string
+        nodeType:
+          type: integer
+        parentNode:
+          $ref: "#/components/schemas/Node"
+        childNodes:
+          $ref: "#/components/schemas/NodeList"
+        firstChild:
+          $ref: "#/components/schemas/Node"
+        lastChild:
+          $ref: "#/components/schemas/Node"
+        previousSibling:
+          $ref: "#/components/schemas/Node"
+        nextSibling:
+          $ref: "#/components/schemas/Node"
+        attributes:
+          $ref: "#/components/schemas/NamedNodeMap"
+        ownerDocument:
+          $ref: "#/components/schemas/Document"
+        namespaceURI:
+          type: string
+        prefix:
+          type: string
+        localName:
+          type: string
+        baseURI:
+          type: string
+        textContent:
+          type: string
+        name:
+          type: string
+        entities:
+          $ref: "#/components/schemas/NamedNodeMap"
+        notations:
+          $ref: "#/components/schemas/NamedNodeMap"
+        publicId:
+          type: string
+        systemId:
+          type: string
+        internalSubset:
+          type: string
+    Element:
+      type: object
+      properties:
+        nodeName:
+          type: string
+        nodeValue:
+          type: string
+        nodeType:
+          type: integer
+        parentNode:
+          $ref: "#/components/schemas/Node"
+        childNodes:
+          $ref: "#/components/schemas/NodeList"
+        firstChild:
+          $ref: "#/components/schemas/Node"
+        lastChild:
+          $ref: "#/components/schemas/Node"
+        previousSibling:
+          $ref: "#/components/schemas/Node"
+        nextSibling:
+          $ref: "#/components/schemas/Node"
+        attributes:
+          $ref: "#/components/schemas/NamedNodeMap"
+        ownerDocument:
+          $ref: "#/components/schemas/Document"
+        namespaceURI:
+          type: string
+        prefix:
+          type: string
+        localName:
+          type: string
+        baseURI:
+          type: string
+        textContent:
+          type: string
+        tagName:
+          type: string
+        schemaTypeInfo:
+          $ref: "#/components/schemas/TypeInfo"
+    ErrorSummary:
+      type: object
+      properties:
+        message:
+          type: string
+        type:
+          type: string
+          allOf:
+          - $ref: "#/components/schemas/ErrorType"
+          xml:
+            attribute: true
+        hasDetail:
+          type: boolean
+          xml:
+            attribute: true
+    ErrorType:
+      enum:
+      - TRANSIENT
+      - FATAL
+      type: string
+    ExecutionPhase:
+      enum:
+      - PENDING
+      - QUEUED
+      - EXECUTING
+      - COMPLETED
+      - ERROR
+      - UNKNOWN
+      - HELD
+      - SUSPENDED
+      - ABORTED
+      - ARCHIVED
+      type: string
+    Job:
+      type: object
+      properties:
+        jobId:
+          type: string
+        runId:
+          type: string
+        ownerId:
+          type: string
+        phase:
+          $ref: "#/components/schemas/ExecutionPhase"
+        quote:
+          $ref: "#/components/schemas/ZonedDateTime"
+        creationTime:
+          $ref: "#/components/schemas/ZonedDateTime"
+        startTime:
+          $ref: "#/components/schemas/ZonedDateTime"
+        endTime:
+          $ref: "#/components/schemas/ZonedDateTime"
+        executionDuration:
+          format: int32
+          type: integer
+        destruction:
+          $ref: "#/components/schemas/ZonedDateTime"
+        parameters:
+          $ref: "#/components/schemas/Parameters"
+        results:
+          $ref: "#/components/schemas/Results"
+        errorSummary:
+          $ref: "#/components/schemas/ErrorSummary"
+        jobInfo:
+          $ref: "#/components/schemas/JobInfo"
+        version:
+          type: string
+          xml:
+            attribute: true
+      xml:
+        name: job
+    JobInfo:
+      type: object
+      properties:
+        anies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Element"
+    Jobs:
+      type: object
+      properties:
+        jobreves:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShortJobDescription"
+          xml:
+            name: jobref
+        version:
+          type: string
+          xml:
+            attribute: true
+      xml:
+        name: jobs
+    MirrorURL:
+      type: object
+      properties:
+        value:
+          type: string
+        title:
+          type: string
+          xml:
+            attribute: true
+    NamedNodeMap:
+      type: object
+      properties:
+        length:
+          format: int32
+          type: integer
+    Node:
+      type: object
+      properties:
+        nodeName:
+          type: string
+        nodeValue:
+          type: string
+        nodeType:
+          type: integer
+        parentNode:
+          $ref: "#/components/schemas/Node"
+        childNodes:
+          $ref: "#/components/schemas/NodeList"
+        firstChild:
+          $ref: "#/components/schemas/Node"
+        lastChild:
+          $ref: "#/components/schemas/Node"
+        previousSibling:
+          $ref: "#/components/schemas/Node"
+        nextSibling:
+          $ref: "#/components/schemas/Node"
+        attributes:
+          $ref: "#/components/schemas/NamedNodeMap"
+        ownerDocument:
+          $ref: "#/components/schemas/Document"
+        namespaceURI:
+          type: string
+        prefix:
+          type: string
+        localName:
+          type: string
+        baseURI:
+          type: string
+        textContent:
+          type: string
+    NodeList:
+      type: object
+      properties:
+        length:
+          format: int32
+          type: integer
+    Parameter:
+      type: object
+      properties:
+        content:
+          type: string
+        byReference:
+          type: boolean
+          xml:
+            attribute: true
+        id:
+          type: string
+          xml:
+            attribute: true
+        isPost:
+          type: boolean
+          xml:
+            attribute: true
+    Parameters:
+      type: object
+      properties:
+        parameters:
+          type: array
+          items:
+            $ref: "#/components/schemas/Parameter"
+          xml:
+            name: parameter
+      xml:
+        name: parameters
+    ResultReference:
+      type: object
+      properties:
+        id:
+          type: string
+          xml:
+            attribute: true
+        size:
+          format: int64
+          type: integer
+          xml:
+            attribute: true
+        mimeType:
+          type: string
+          xml:
+            name: mime-type
+            attribute: true
+        type:
+          type: string
+          xml:
+            attribute: true
+        href:
+          type: string
+          xml:
+            attribute: true
+        otherAttributes:
+          type: object
+          additionalProperties:
+            type: string
+    Results:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResultReference"
+          xml:
+            name: result
+      xml:
+        name: results
+    SecurityMethod:
+      type: object
+      properties:
+        standardID:
+          type: string
+          xml:
+            attribute: true
+    ServiceInterface:
+      type: object
+      properties:
+        accessURLs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessURL"
+          xml:
+            name: accessURL
+        mirrorURLs:
+          type: array
+          items:
+            $ref: "#/components/schemas/MirrorURL"
+          xml:
+            name: mirrorURL
+        securityMethod:
+          $ref: "#/components/schemas/SecurityMethod"
+        testQueryString:
+          type: string
+        version:
+          type: string
+          xml:
+            attribute: true
+        role:
+          type: string
+          xml:
+            attribute: true
+    ShortJobDescription:
+      type: object
+      properties:
+        phase:
+          $ref: "#/components/schemas/ExecutionPhase"
+        runId:
+          type: string
+        ownerId:
+          type: string
+        creationTime:
+          $ref: "#/components/schemas/ZonedDateTime"
+        id:
+          type: string
+          xml:
+            attribute: true
+        type:
+          type: string
+          xml:
+            attribute: true
+        href:
+          type: string
+          xml:
+            attribute: true
+    TypeInfo:
+      type: object
+      properties:
+        typeName:
+          type: string
+        typeNamespace:
+          type: string
+    Validation:
+      type: object
+      properties:
+        value:
+          type: integer
+        validatedBy:
+          type: string
+          xml:
+            attribute: true
+    ZonedDateTime:
+      format: date-time
+      type: string
+      example: 2022-03-10T12:15:50-04:00
