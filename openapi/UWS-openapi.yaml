@@ -1,437 +1,670 @@
 ---
 openapi: 3.0.3
 info:
-  title: UWSServer API
-  version: 1.0.0-SNAPSHOT
+  title: IVOA UWS Interface
+  version: '1.1'
+  description: >-
+    OpenAPI description of the Universal Worker Service (UWS) REST binding.
 tags:
-- name: UWSserver
-  description: The standard UWS endpoints
-- name: VOSI
-  description: the standard VOSI endpoints
+  - name: UWS
+    description: UWS REST resources
 paths:
-  /VOSI/capabilities:
-    get:
-      tags:
-      - VOSI
-      responses:
-        "200":
-          description: OK
-          content:
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/Capabilities"
   /jobs:
     get:
-      tags:
-      - UWSserver
+      tags: [UWS]
+      summary: List jobs
+      description: Returns the UWS Job List (`<jobs>`).
+      parameters:
+        - $ref: '#/components/parameters/PhaseFilter'
+        - $ref: '#/components/parameters/AfterFilter'
+        - $ref: '#/components/parameters/LastFilter'
       responses:
-        "200":
-          description: OK
+        '200':
+          description: Job list
           content:
             application/xml:
               schema:
-                $ref: "#/components/schemas/Jobs"
+                $ref: '#/components/schemas/Jobs'
+              examples:
+                jobs:
+                  $ref: '#/components/examples/JobsXml'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
-      tags:
-      - UWSserver
+      tags: [UWS]
+      summary: Create job
+      description: >-
+        Creates a new job from protocol-specific parameters. If accepted, the
+        service responds with `303 See Other` and a `Location` header pointing
+        to the created job.
       requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              description: >-
+                Protocol-specific job creation parameters; may include UWS
+                controls such as `PHASE=RUN` where supported.
+              additionalProperties:
+                type: string
+      responses:
+        '303':
+          description: Job accepted; see created job URI in `Location` header
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /jobs/{jobId}:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [UWS]
+      summary: Get job summary
+      description: >-
+        Returns the `<job>` resource for the job. Supports UWS 1.1 blocking
+        behavior through `WAIT` and optional `PHASE` query parameters.
+      parameters:
+        - $ref: '#/components/parameters/Wait'
+        - $ref: '#/components/parameters/BlockingPhase'
+      responses:
+        '200':
+          description: Job summary
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/JobSummary'
+              examples:
+                job:
+                  $ref: '#/components/examples/JobSummaryXml'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [UWS]
+      summary: Browser-compatible delete action
+      description: >-
+        Deletes the job when form parameter `ACTION=DELETE` is supplied.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [ACTION]
+              properties:
+                ACTION:
+                  type: string
+                  enum: [DELETE]
+      responses:
+        '303':
+          description: Job destroyed; redirects to the job list
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [UWS]
+      summary: Delete job
+      description: Destroys the job and redirects to the job list.
+      responses:
+        '303':
+          description: Job destroyed; redirects to the job list
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /jobs/{jobId}/phase:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [UWS]
+      summary: Get execution phase
+      responses:
+        '200':
+          description: Current phase string
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/ExecutionPhase'
+              examples:
+                executing:
+                  $ref: '#/components/examples/PhaseExecuting'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [UWS]
+      summary: Change execution phase
+      description: >-
+        Controls execution using `PHASE=RUN` (start) or `PHASE=ABORT`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [PHASE]
+              properties:
+                PHASE:
+                  type: string
+                  enum: [RUN, ABORT]
+      responses:
+        '303':
+          description: Phase change accepted; redirects to the job summary
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /jobs/{jobId}/executionduration:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [UWS]
+      summary: Get execution duration
+      responses:
+        '200':
+          description: Maximum execution duration in seconds (0 means unlimited)
+          content:
+            text/plain:
+              schema:
+                type: integer
+                format: int32
+                minimum: 0
+              examples:
+                withValue:
+                  $ref: '#/components/examples/ExecutionDurationValue'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [UWS]
+      summary: Set execution duration
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [EXECUTIONDURATION]
+              properties:
+                EXECUTIONDURATION:
+                  type: integer
+                  format: int32
+                  minimum: 0
+      responses:
+        '303':
+          description: Duration change accepted; redirects to the job summary
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /jobs/{jobId}/destruction:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [UWS]
+      summary: Get destruction time
+      responses:
+        '200':
+          description: ISO 8601 UTC date-time or empty string if not set
+          content:
+            text/plain:
+              schema:
+                oneOf:
+                  - type: string
+                    format: date-time
+                  - type: string
+                    enum: [""]
+              examples:
+                withValue:
+                  $ref: '#/components/examples/DestructionTimeValue'
+                empty:
+                  $ref: '#/components/examples/EmptyTextValue'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [UWS]
+      summary: Set destruction time
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [DESTRUCTION]
+              properties:
+                DESTRUCTION:
+                  type: string
+                  format: date-time
+      responses:
+        '303':
+          description: Destruction time change accepted; redirects to job summary
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /jobs/{jobId}/quote:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [UWS]
+      summary: Get quote
+      responses:
+        '200':
+          description: Predicted completion time as ISO 8601 UTC or empty string
+          content:
+            text/plain:
+              schema:
+                oneOf:
+                  - type: string
+                    format: date-time
+                  - type: string
+                    enum: [""]
+              examples:
+                withValue:
+                  $ref: '#/components/examples/QuoteTimeValue'
+                empty:
+                  $ref: '#/components/examples/EmptyTextValue'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /jobs/{jobId}/results:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [UWS]
+      summary: Get results list
+      responses:
+        '200':
+          description: Results list
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Results'
+              examples:
+                results:
+                  $ref: '#/components/examples/ResultsXml'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /jobs/{jobId}/parameters:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [UWS]
+      summary: Get parameters list
+      responses:
+        '200':
+          description: Parameters list
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Parameters'
+              examples:
+                parameters:
+                  $ref: '#/components/examples/ParametersXml'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /jobs/{jobId}/parameters/{parameterName}:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+      - $ref: '#/components/parameters/ParameterName'
+    get:
+      tags: [UWS]
+      summary: Get parameter content
+      description: Returns the content at the parameter sub-resource when exposed.
+      responses:
+        '200':
+          description: Parameter value representation
+          content:
+            text/plain:
+              schema:
+                type: string
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [UWS]
+      summary: Update parameter content
+      description: Optional UWS extension used by some implementations.
+      requestBody:
+        required: true
         content:
           text/plain:
             schema:
               type: string
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
       responses:
-        "200":
-          description: OK
-          content:
-            application/xml:
+        '303':
+          description: Parameter updated; redirects to the job summary
+          headers:
+            Location:
               schema:
-                $ref: "#/components/schemas/Job"
-  /jobs/{jobid}:
+                type: string
+                format: uri-reference
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /jobs/{jobId}/owner:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
     get:
-      tags:
-      - UWSserver
-      parameters:
-      - name: jobid
-        in: path
-        required: true
-        schema:
-          type: string
+      tags: [UWS]
+      summary: Get owner identifier
       responses:
-        "200":
-          description: OK
+        '200':
+          description: Owner identifier string
           content:
-            application/xml:
+            text/plain:
               schema:
-                $ref: "#/components/schemas/Job"
-  /jobs/{jobid}/destruction:
+                type: string
+              examples:
+                owner:
+                  $ref: '#/components/examples/OwnerIdValue'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /jobs/{jobId}/error:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
     get:
-      tags:
-      - UWSserver
-      parameters:
-      - name: jobid
-        in: path
-        required: true
-        schema:
-          type: string
+      tags: [UWS]
+      summary: Get detailed error payload
+      description: Format is implementation-specific.
       responses:
-        "200":
-          description: OK
+        '200':
+          description: Error details
           content:
+            text/plain:
+              schema:
+                type: string
+              examples:
+                text:
+                  $ref: '#/components/examples/ErrorText'
             application/xml:
               schema:
                 type: string
-  /jobs/{jobid}/error:
-    get:
-      tags:
-      - UWSserver
-      parameters:
-      - name: jobid
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            application/xml:
+              examples:
+                xml:
+                  $ref: '#/components/examples/ErrorXml'
+            application/json:
               schema:
-                type: string
-  /jobs/{jobid}/executionduration:
-    get:
-      tags:
-      - UWSserver
-      parameters:
-      - name: jobid
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            application/xml:
-              schema:
-                format: int32
-                type: integer
-  /jobs/{jobid}/owner:
-    get:
-      tags:
-      - UWSserver
-      parameters:
-      - name: jobid
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            application/xml:
-              schema:
-                type: string
-  /jobs/{jobid}/parameters:
-    get:
-      tags:
-      - UWSserver
-      parameters:
-      - name: jobid
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/Parameters"
-  /jobs/{jobid}/phase:
-    get:
-      tags:
-      - UWSserver
-      parameters:
-      - name: jobid
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/ExecutionPhase"
-  /jobs/{jobid}/quote:
-    get:
-      tags:
-      - UWSserver
-      parameters:
-      - name: jobid
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            application/xml:
-              schema:
-                type: string
-  /jobs/{jobid}/results:
-    get:
-      tags:
-      - UWSserver
-      parameters:
-      - name: jobid
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/Results"
+                type: object
+                additionalProperties: true
+              examples:
+                json:
+                  $ref: '#/components/examples/ErrorJson'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
 components:
+  parameters:
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: UWS job identifier.
+    ParameterName:
+      name: parameterName
+      in: path
+      required: true
+      schema:
+        type: string
+    Wait:
+      name: WAIT
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: -1
+        description: Seconds to block; `-1` means block until change.
+      description: UWS 1.1 blocking wait interval in seconds.
+    BlockingPhase:
+      name: PHASE
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/ExecutionPhase'
+      description: >-
+        Optional phase guard for blocking requests; return immediately if the
+        current phase differs.
+    PhaseFilter:
+      name: PHASE
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/ExecutionPhase'
+      style: form
+      explode: true
+      description: Phase filter for `/jobs`; repeated values form a union.
+    AfterFilter:
+      name: AFTER
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date-time
+      description: Include jobs with `creationTime` after this UTC instant.
+    LastFilter:
+      name: LAST
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+      description: Return only the N most recent jobs.
+
+  responses:
+    Forbidden:
+      description: Forbidden or invalid state transition.
+    NotFound:
+      description: Requested resource does not exist.
+
+  examples:
+    JobsXml:
+      summary: Example UWS job list
+      value: |
+        <uws:jobs xmlns:uws="http://www.ivoa.net/xml/UWS/v1.0"
+                  xmlns:xlink="http://www.w3.org/1999/xlink"
+                  version="1.1">
+          <uws:jobref id="job-001" xlink:type="simple" xlink:href="/jobs/job-001">
+            <uws:phase>EXECUTING</uws:phase>
+            <uws:runId>image-cutout-42</uws:runId>
+            <uws:ownerId>ivo://example/user/alice</uws:ownerId>
+            <uws:creationTime>2026-04-11T09:15:00Z</uws:creationTime>
+          </uws:jobref>
+        </uws:jobs>
+
+    JobSummaryXml:
+      summary: Example UWS job summary
+      value: |
+        <uws:job xmlns:uws="http://www.ivoa.net/xml/UWS/v1.0"
+                 xmlns:xlink="http://www.w3.org/1999/xlink"
+                 version="1.1">
+          <uws:jobId>job-001</uws:jobId>
+          <uws:runId>image-cutout-42</uws:runId>
+          <uws:ownerId>ivo://example/user/alice</uws:ownerId>
+          <uws:phase>EXECUTING</uws:phase>
+          <uws:quote>2026-04-11T10:05:00Z</uws:quote>
+          <uws:creationTime>2026-04-11T09:15:00Z</uws:creationTime>
+          <uws:startTime>2026-04-11T09:16:20Z</uws:startTime>
+          <uws:endTime xsi:nil="true" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>
+          <uws:executionDuration>3600</uws:executionDuration>
+          <uws:destruction>2026-04-12T09:15:00Z</uws:destruction>
+          <uws:parameters>
+            <uws:parameter id="POS">12.34,-45.67</uws:parameter>
+          </uws:parameters>
+          <uws:results>
+            <uws:result id="preview" xlink:type="simple" xlink:href="/jobs/job-001/results/preview" mime-type="image/png"/>
+          </uws:results>
+        </uws:job>
+
+    ParametersXml:
+      summary: Example UWS parameters list
+      value: |
+        <uws:parameters xmlns:uws="http://www.ivoa.net/xml/UWS/v1.0">
+          <uws:parameter id="POS">12.34,-45.67</uws:parameter>
+          <uws:parameter id="SIZE">0.1</uws:parameter>
+        </uws:parameters>
+
+    ResultsXml:
+      summary: Example UWS results list
+      value: |
+        <uws:results xmlns:uws="http://www.ivoa.net/xml/UWS/v1.0"
+                     xmlns:xlink="http://www.w3.org/1999/xlink">
+          <uws:result id="cutout" xlink:type="simple" xlink:href="/jobs/job-001/results/cutout" size="3000960" mime-type="image/fits"/>
+        </uws:results>
+
+    PhaseExecuting:
+      summary: Example execution phase
+      value: EXECUTING
+
+    QuoteTimeValue:
+      summary: Quote set
+      value: '2026-04-11T10:05:00Z'
+
+    DestructionTimeValue:
+      summary: Destruction time set
+      value: '2026-04-12T09:15:00Z'
+
+    ExecutionDurationValue:
+      summary: Execution duration in seconds
+      value: 3600
+
+    OwnerIdValue:
+      summary: Owner identifier
+      value: ivo://example/user/alice
+
+    EmptyTextValue:
+      summary: Empty string response
+      value: ''
+
+    ErrorText:
+      summary: Text error payload
+      value: Runtime error while staging result file.
+
+    ErrorXml:
+      summary: XML error payload
+      value: |
+        <uws:error xmlns:uws="http://www.ivoa.net/xml/UWS/v1.0">Runtime error while staging result file.</uws:error>
+
+    ErrorJson:
+      summary: JSON error payload
+      value:
+        code: UWS_RUNTIME_ERROR
+        message: Runtime error while staging result file.
+        detail: Worker node unavailable.
+
   schemas:
-    AccessURL:
+    Jobs:
       type: object
-      properties:
-        value:
-          type: string
-        use:
-          type: string
-          xml:
-            attribute: true
-    Capabilities:
-      type: object
-      properties:
-        capabilities:
-          type: array
-          items:
-            $ref: "#/components/schemas/Capability"
-          xml:
-            name: capability
       xml:
-        name: capabilities
-    Capability:
-      type: object
+        name: jobs
+        namespace: 'http://www.ivoa.net/xml/UWS/v1.0'
+        prefix: uws
       properties:
-        validationLevels:
+        jobref:
           type: array
-          items:
-            $ref: "#/components/schemas/Validation"
           xml:
-            name: validationLevel
-        description:
-          type: string
-        interfaces:
-          type: array
+            name: jobref
           items:
-            $ref: "#/components/schemas/ServiceInterface"
-          xml:
-            name: interface
-        standardID:
+            $ref: '#/components/schemas/ShortJobDescription'
+        version:
           type: string
           xml:
             attribute: true
-    DOMConfiguration:
+
+    ShortJobDescription:
       type: object
+      description: XSD `ShortJobDescription`.
+      xml:
+        name: jobref
+        namespace: 'http://www.ivoa.net/xml/UWS/v1.0'
+        prefix: uws
       properties:
-        parameterNames:
-          $ref: "#/components/schemas/DOMStringList"
-    DOMImplementation:
-      type: object
-    DOMStringList:
-      type: object
-      properties:
-        length:
-          format: int32
-          type: integer
-    Document:
-      type: object
-      properties:
-        nodeName:
+        phase:
+          $ref: '#/components/schemas/ExecutionPhase'
+        runId:
           type: string
-        nodeValue:
+        ownerId:
           type: string
-        nodeType:
-          type: integer
-        parentNode:
-          $ref: "#/components/schemas/Node"
-        childNodes:
-          $ref: "#/components/schemas/NodeList"
-        firstChild:
-          $ref: "#/components/schemas/Node"
-        lastChild:
-          $ref: "#/components/schemas/Node"
-        previousSibling:
-          $ref: "#/components/schemas/Node"
-        nextSibling:
-          $ref: "#/components/schemas/Node"
-        attributes:
-          $ref: "#/components/schemas/NamedNodeMap"
-        ownerDocument:
-          $ref: "#/components/schemas/Document"
-        namespaceURI:
+          nullable: true
+        creationTime:
           type: string
-        prefix:
+          format: date-time
+        id:
           type: string
-        localName:
+          xml:
+            attribute: true
+        href:
           type: string
-        baseURI:
-          type: string
-        textContent:
-          type: string
-        doctype:
-          $ref: "#/components/schemas/DocumentType"
-        implementation:
-          $ref: "#/components/schemas/DOMImplementation"
-        documentElement:
-          $ref: "#/components/schemas/Element"
-        inputEncoding:
-          type: string
-        xmlEncoding:
-          type: string
-        xmlStandalone:
-          type: boolean
-        xmlVersion:
-          type: string
-        strictErrorChecking:
-          type: boolean
-        documentURI:
-          type: string
-        domConfig:
-          $ref: "#/components/schemas/DOMConfiguration"
-    DocumentType:
-      type: object
-      properties:
-        nodeName:
-          type: string
-        nodeValue:
-          type: string
-        nodeType:
-          type: integer
-        parentNode:
-          $ref: "#/components/schemas/Node"
-        childNodes:
-          $ref: "#/components/schemas/NodeList"
-        firstChild:
-          $ref: "#/components/schemas/Node"
-        lastChild:
-          $ref: "#/components/schemas/Node"
-        previousSibling:
-          $ref: "#/components/schemas/Node"
-        nextSibling:
-          $ref: "#/components/schemas/Node"
-        attributes:
-          $ref: "#/components/schemas/NamedNodeMap"
-        ownerDocument:
-          $ref: "#/components/schemas/Document"
-        namespaceURI:
-          type: string
-        prefix:
-          type: string
-        localName:
-          type: string
-        baseURI:
-          type: string
-        textContent:
-          type: string
-        name:
-          type: string
-        entities:
-          $ref: "#/components/schemas/NamedNodeMap"
-        notations:
-          $ref: "#/components/schemas/NamedNodeMap"
-        publicId:
-          type: string
-        systemId:
-          type: string
-        internalSubset:
-          type: string
-    Element:
-      type: object
-      properties:
-        nodeName:
-          type: string
-        nodeValue:
-          type: string
-        nodeType:
-          type: integer
-        parentNode:
-          $ref: "#/components/schemas/Node"
-        childNodes:
-          $ref: "#/components/schemas/NodeList"
-        firstChild:
-          $ref: "#/components/schemas/Node"
-        lastChild:
-          $ref: "#/components/schemas/Node"
-        previousSibling:
-          $ref: "#/components/schemas/Node"
-        nextSibling:
-          $ref: "#/components/schemas/Node"
-        attributes:
-          $ref: "#/components/schemas/NamedNodeMap"
-        ownerDocument:
-          $ref: "#/components/schemas/Document"
-        namespaceURI:
-          type: string
-        prefix:
-          type: string
-        localName:
-          type: string
-        baseURI:
-          type: string
-        textContent:
-          type: string
-        tagName:
-          type: string
-        schemaTypeInfo:
-          $ref: "#/components/schemas/TypeInfo"
-    ErrorSummary:
-      type: object
-      properties:
-        message:
-          type: string
+          xml:
+            name: href
+            attribute: true
+            namespace: 'http://www.w3.org/1999/xlink'
+            prefix: xlink
         type:
           type: string
-          allOf:
-          - $ref: "#/components/schemas/ErrorType"
           xml:
+            name: type
             attribute: true
-        hasDetail:
-          type: boolean
-          xml:
-            attribute: true
-    ErrorType:
-      enum:
-      - TRANSIENT
-      - FATAL
-      type: string
-    ExecutionPhase:
-      enum:
-      - PENDING
-      - QUEUED
-      - EXECUTING
-      - COMPLETED
-      - ERROR
-      - UNKNOWN
-      - HELD
-      - SUSPENDED
-      - ABORTED
-      - ARCHIVED
-      type: string
-    Job:
+            namespace: 'http://www.w3.org/1999/xlink'
+            prefix: xlink
+      required: [phase, id]
+
+    JobSummary:
       type: object
+      xml:
+        name: job
+        namespace: 'http://www.ivoa.net/xml/UWS/v1.0'
+        prefix: uws
+      description: XSD `JobSummary`.
       properties:
         jobId:
           type: string
@@ -439,120 +672,82 @@ components:
           type: string
         ownerId:
           type: string
+          nullable: true
         phase:
-          $ref: "#/components/schemas/ExecutionPhase"
+          $ref: '#/components/schemas/ExecutionPhase'
         quote:
-          $ref: "#/components/schemas/ZonedDateTime"
+          type: string
+          format: date-time
+          nullable: true
         creationTime:
-          $ref: "#/components/schemas/ZonedDateTime"
+          type: string
+          format: date-time
         startTime:
-          $ref: "#/components/schemas/ZonedDateTime"
+          type: string
+          format: date-time
+          nullable: true
         endTime:
-          $ref: "#/components/schemas/ZonedDateTime"
+          type: string
+          format: date-time
+          nullable: true
         executionDuration:
-          format: int32
           type: integer
+          format: int32
+          minimum: 0
         destruction:
-          $ref: "#/components/schemas/ZonedDateTime"
+          type: string
+          format: date-time
+          nullable: true
         parameters:
-          $ref: "#/components/schemas/Parameters"
+          $ref: '#/components/schemas/Parameters'
         results:
-          $ref: "#/components/schemas/Results"
+          $ref: '#/components/schemas/Results'
         errorSummary:
-          $ref: "#/components/schemas/ErrorSummary"
+          $ref: '#/components/schemas/ErrorSummary'
         jobInfo:
-          $ref: "#/components/schemas/JobInfo"
+          $ref: '#/components/schemas/JobInfo'
         version:
           type: string
           xml:
             attribute: true
+      required:
+        - jobId
+        - ownerId
+        - phase
+        - startTime
+        - endTime
+        - executionDuration
+        - destruction
+        - results
+
+    Parameters:
+      type: object
       xml:
-        name: job
-    JobInfo:
-      type: object
+        name: parameters
+        namespace: 'http://www.ivoa.net/xml/UWS/v1.0'
+        prefix: uws
       properties:
-        anies:
+        parameter:
           type: array
+          xml:
+            name: parameter
           items:
-            $ref: "#/components/schemas/Element"
-    Jobs:
+            $ref: '#/components/schemas/Parameter'
+
+    Parameter:
       type: object
-      properties:
-        jobreves:
-          type: array
-          items:
-            $ref: "#/components/schemas/ShortJobDescription"
-          xml:
-            name: jobref
-        version:
-          type: string
-          xml:
-            attribute: true
+      description: XSD `Parameter` (mixed content with text value and attributes).
       xml:
-        name: jobs
-    MirrorURL:
-      type: object
+        name: parameter
+        namespace: 'http://www.ivoa.net/xml/UWS/v1.0'
+        prefix: uws
       properties:
         value:
           type: string
-        title:
-          type: string
-          xml:
-            attribute: true
-    NamedNodeMap:
-      type: object
-      properties:
-        length:
-          format: int32
-          type: integer
-    Node:
-      type: object
-      properties:
-        nodeName:
-          type: string
-        nodeValue:
-          type: string
-        nodeType:
-          type: integer
-        parentNode:
-          $ref: "#/components/schemas/Node"
-        childNodes:
-          $ref: "#/components/schemas/NodeList"
-        firstChild:
-          $ref: "#/components/schemas/Node"
-        lastChild:
-          $ref: "#/components/schemas/Node"
-        previousSibling:
-          $ref: "#/components/schemas/Node"
-        nextSibling:
-          $ref: "#/components/schemas/Node"
-        attributes:
-          $ref: "#/components/schemas/NamedNodeMap"
-        ownerDocument:
-          $ref: "#/components/schemas/Document"
-        namespaceURI:
-          type: string
-        prefix:
-          type: string
-        localName:
-          type: string
-        baseURI:
-          type: string
-        textContent:
-          type: string
-    NodeList:
-      type: object
-      properties:
-        length:
-          format: int32
-          type: integer
-    Parameter:
-      type: object
-      properties:
-        content:
-          type: string
+          description: Text content of the `parameter` element.
         byReference:
           type: boolean
+          default: false
           xml:
             attribute: true
         id:
@@ -563,27 +758,52 @@ components:
           type: boolean
           xml:
             attribute: true
-    Parameters:
+      required: [id]
+
+    Results:
       type: object
-      properties:
-        parameters:
-          type: array
-          items:
-            $ref: "#/components/schemas/Parameter"
-          xml:
-            name: parameter
       xml:
-        name: parameters
+        name: results
+        namespace: 'http://www.ivoa.net/xml/UWS/v1.0'
+        prefix: uws
+      properties:
+        result:
+          type: array
+          xml:
+            name: result
+          items:
+            $ref: '#/components/schemas/ResultReference'
+
     ResultReference:
       type: object
+      description: XSD `ResultReference`.
+      xml:
+        name: result
+        namespace: 'http://www.ivoa.net/xml/UWS/v1.0'
+        prefix: uws
       properties:
         id:
           type: string
           xml:
             attribute: true
+        href:
+          type: string
+          format: uri-reference
+          xml:
+            name: href
+            attribute: true
+            namespace: 'http://www.w3.org/1999/xlink'
+            prefix: xlink
+        type:
+          type: string
+          xml:
+            name: type
+            attribute: true
+            namespace: 'http://www.w3.org/1999/xlink'
+            prefix: xlink
         size:
-          format: int64
           type: integer
+          format: int64
           xml:
             attribute: true
         mimeType:
@@ -591,103 +811,50 @@ components:
           xml:
             name: mime-type
             attribute: true
-        type:
-          type: string
-          xml:
-            attribute: true
-        href:
-          type: string
-          xml:
-            attribute: true
-        otherAttributes:
+        customAttributes:
           type: object
           additionalProperties:
             type: string
-    Results:
+          description: Additional `urn:uwscustom` attributes.
+      required: [id]
+
+    ErrorSummary:
       type: object
-      properties:
-        results:
-          type: array
-          items:
-            $ref: "#/components/schemas/ResultReference"
-          xml:
-            name: result
       xml:
-        name: results
-    SecurityMethod:
-      type: object
+        name: errorSummary
+        namespace: 'http://www.ivoa.net/xml/UWS/v1.0'
+        prefix: uws
       properties:
-        standardID:
+        message:
           type: string
-          xml:
-            attribute: true
-    ServiceInterface:
-      type: object
-      properties:
-        accessURLs:
-          type: array
-          items:
-            $ref: "#/components/schemas/AccessURL"
-          xml:
-            name: accessURL
-        mirrorURLs:
-          type: array
-          items:
-            $ref: "#/components/schemas/MirrorURL"
-          xml:
-            name: mirrorURL
-        securityMethod:
-          $ref: "#/components/schemas/SecurityMethod"
-        testQueryString:
-          type: string
-        version:
-          type: string
-          xml:
-            attribute: true
-        role:
-          type: string
-          xml:
-            attribute: true
-    ShortJobDescription:
-      type: object
-      properties:
-        phase:
-          $ref: "#/components/schemas/ExecutionPhase"
-        runId:
-          type: string
-        ownerId:
-          type: string
-        creationTime:
-          $ref: "#/components/schemas/ZonedDateTime"
-        id:
-          type: string
-          xml:
-            attribute: true
         type:
-          type: string
+          $ref: '#/components/schemas/ErrorType'
+        hasDetail:
+          type: boolean
           xml:
             attribute: true
-        href:
-          type: string
-          xml:
-            attribute: true
-    TypeInfo:
-      type: object
-      properties:
-        typeName:
-          type: string
-        typeNamespace:
-          type: string
-    Validation:
-      type: object
-      properties:
-        value:
-          type: integer
-        validatedBy:
-          type: string
-          xml:
-            attribute: true
-    ZonedDateTime:
-      format: date-time
+      required: [message, type, hasDetail]
+
+    ErrorType:
       type: string
-      example: 2022-03-10T12:15:50-04:00
+      enum: [transient, fatal]
+
+
+    ExecutionPhase:
+      type: string
+      enum:
+        - PENDING
+        - QUEUED
+        - EXECUTING
+        - COMPLETED
+        - ERROR
+        - UNKNOWN
+        - HELD
+        - SUSPENDED
+        - ABORTED
+        - ARCHIVED
+
+    JobInfo:
+      type: object
+      additionalProperties: true
+      description: Extension payload for implementation-specific job metadata.
