@@ -40,7 +40,13 @@ $(DOCNAME).md: UWStmp.xml htmlTranslate.xslt
 -include ivoatex/Makefile
 
 $(DOCNAME).tex: $(DOCNAME).md
-	pandoc -s -f markdown+shortcut_reference_links -t latex -V colorlinks=true -N --syntax-highlighting="idiomatic" --template=ivoatex/pandoc/latex.template --lua-filter=ivoatex/pandoc/include-code-files.lua -o $@ UWS.yaml $<
+	pandoc -s -f markdown+shortcut_reference_links -t latex -V colorlinks=true -N  --template=ivoatex/pandoc/latex.template --lua-filter=ivoatex/pandoc/include-code-files.lua --wrap=auto --columns=60 -o $@ UWS.yaml $<
+
+# this does produce an HTML directly rather than going via the intermediate LaTeX file, but the LaTeX is still processed and there is a warning about the original target being ignored.
+$(DOCNAME).html: $(DOCNAME).md
+	pandoc -s --css=https://www.ivoa.net/misc/ivoa_wd.css --css=ivoatex/pandoc/page.css --template=ivoatex/pandoc/template.html \
+	--citeproc  --bibliography=ivoatex/docrepo.bib --bibliography=ivoatex/ivoabib.bib --metadata link-citations=true  \
+	--lua-filter=ivoatex/pandoc/number-sections.lua --toc   -o $@ $<
 
 ivoatex/Makefile:
 	@echo "*** ivoatex submodule not found.  Initialising submodules."
