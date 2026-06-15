@@ -72,24 +72,24 @@ Synchronous, stateless services, in short, do not scale well. The
 following examples illustrate situations in the VO in which synchronous,
 stateless services are inadequate.
 
-1.  An ADQL \[[std:adql](#std:adql)\] service gives access to a large
+1.  An ADQL [@{std:adql}] service gives access to a large
     object-catalogue. Most queries run in less than a minute, but some
     legitimate queries involve a full-table traverse and take hours or
     days. The service needs to run these special cases in a low-priority
     queue.
 
 2.  An object-finding service runs the SExtractor
-    \[[sextractor](#sextractor)\] application on a list of images.
+    [@{sextractor}] application on a list of images.
     Normally, the list is short and the request is quickly satisfied.
     Occasionally, a list of 10,000 images is sent in the expectation
     that the work will be finished over the weekend.
 
-3.  A cone-search \[[std:scs](#std:scs)\] request on a rich catalogue
+3.  A cone-search [@{std:scs}] request on a rich catalogue
     raises 10,000,000 rows of results, but the client is connected via a
     slow link and cannot read all the results in a reasonable time. The
     client needs the service to send the results into storage over a
     faster link. This could mean sending them to VOSpace
-    \[[std:vospace](#std:vospace)\], or simply holding them temporarily
+    [@{std:vospace}], or simply holding them temporarily
     at the service until the user can retrieve them on a fast link. UWS
     provides a pattern for doing the latter.
 
@@ -140,7 +140,7 @@ parameters in some form.
 The parameters may be expressed as a list. For example, a cone search
 service takes a list of three parameters: RA, DEC, RADIUS.
 Alternatively, the parameters may be arranged as an XML document (e.g.
-CEA \[[harrison05](#harrison05)\]). The rules for setting and arranging
+CEA [@{harrison05}]). The rules for setting and arranging
 the parameters for a job are called the *Job-Description Language*
 (JDL).
 
@@ -152,7 +152,7 @@ contract.
 
 If the JDL is very general, a single service-contract can be reused for
 many kinds of service. AstroGrid's
-CEA\[[harrison05](#harrison05)\]exploits this: one JDL covers all
+CEA[@{harrison05}]exploits this: one JDL covers all
 services offering parameterised applications and even ADQL services. In
 the limit, a sufficiently-general JDL turns a specialized worker service
 into a universal worker service.
@@ -169,9 +169,9 @@ must be computed, and that computation time takes longer than the normal
 expectation in an interactive web session. Additionally the UWS pattern
 allows a simple form of data sharing of the results of a job that is
 suitable for \"workflow\" situations and can be used by Data Access
-Services (currently Table Access Protocol \[[std:tap](#std:tap)\], but
+Services (currently Table Access Protocol [@{std:tap}], but
 potentially by other DAL standards). It utilizes IVOA standards for
-security \[[std:ssoauth](#std:ssoauth)\] if it is desired that a
+security [@{std:ssoauth}] if it is desired that a
 non-public UWS be created.
 
 # [Universal Worker Service Pattern (normative)]{#UWSpattern}
@@ -438,9 +438,9 @@ above must be exposed in a particular interface which can be addressed
 over a particular transport mechanism - this combination is known as a
 \"binding\". In this version of the UWS pattern only a REST
 (Representational State Transfer) style binding
-\[[fielding00](#fielding00)\]is presented, however, future versions of
+[@{fielding00}]is presented, however, future versions of
 this document may add other bindings. It should be noted that REST is
-based on HTTP \[[std:http](#std:http)\] and as such the REST binding
+based on HTTP [@{std:http}] and as such the REST binding
 inherits standard HTTP behaviours. In particular it should be noted that
 the REST binding makes use of HTTP status codes to control the behaviour
 of the client, especially the \"300\" class redirection codes to ensure
@@ -477,7 +477,7 @@ These URIs must form a hierarchy as shown in the table below:
 | /{jobs}/{job-id}/executionduration | the maximum execution | Integer number of seconds.       |
 |                                    | duration of {job-id}  |                                  |
 +------------------------------------+-----------------------+----------------------------------+
-| /{jobs}/{job-id}/destruction       | the destruction       | \[[std:iso8601](#std:iso8601)\]. |
+| /{jobs}/{job-id}/destruction       | the destruction       | [@{std:iso8601}]. |
 |                                    | instant for {job-id}  | If no destruction time then      |
 |                                    |                       | return empty string.             |
 +------------------------------------+-----------------------+----------------------------------+
@@ -485,7 +485,7 @@ These URIs must form a hierarchy as shown in the table below:
 |                                    | associated with       | to the implementing service      |
 |                                    | {job-id}              |                                  |
 +------------------------------------+-----------------------+----------------------------------+
-| /{jobs}/{job-id}/quote             | the Quote for         | \[[std:iso8601](#std:iso8601)\]  |
+| /{jobs}/{job-id}/quote             | the Quote for         | [@{std:iso8601}]  |
 |                                    | {job-id}              | If no quote available then       |
 |                                    |                       | return empty string.             |
 +------------------------------------+-----------------------+----------------------------------+
@@ -511,7 +511,7 @@ whole UWS. This URI should be given as the access URL in the UWS
 registration.
 
 The string representation of instants of time follow
-\[[std:iso8601](#std:iso8601)\] with the following additional
+[@{std:iso8601}] with the following additional
 constraints;
 
 1.  A character \'T\' must be used to separate the date and the time.
@@ -521,8 +521,8 @@ constraints;
 #### [Determining the Protocol Version]{#versioning}
 
 A client may determine the UWS protocol version of the server using VOSI
-mechanisms (see \[[std:vosi](#std:vosi)\] and
-\[[std:stdregext](#std:stdregext)\]) where the standardID has the value
+mechanisms (see [@{std:vosi}] and
+[@{std:stdregext}]) where the standardID has the value
 [ivo://ivoa.net/std/UWS#rest-1.1]{.xmlelement} for the REST interface of
 UWS 1.1 as defined in this document. UWS 1.0 did not explicitly define
 the standardID to be used, but if desired to use VOSI mechanisms with an
@@ -654,7 +654,7 @@ should recognise on the job list are
 
 - `/{jobs}?AFTER=2014-09-10T10:01:02.000Z` The server should only list
   jobs with creationTimes after the given
-  \[[std:iso8601](#std:iso8601)\] date and time in UTC.
+  [@{std:iso8601}] date and time in UTC.
 - `/{jobs}?LAST=100` The server should list only the given number (an
   integer greater than 0) of most recent jobs ordered by descending
   creationTimes.
@@ -863,7 +863,7 @@ in the diagram) that is described further in section
 # [Security Considerations (normative)]{#security}
 
 A UWS should follow IVOA standards for security
-\[[std:ssoauth](#std:ssoauth)\] if it is desired that a non-public UWS
+[@{std:ssoauth}] if it is desired that a non-public UWS
 be created. It is possible to imagine many different authorization
 policies that might be employed in an authenticated UWS, where
 particular groups of users have different permissions to create and view
@@ -902,7 +902,7 @@ Consider a service that computes images from archive data. The
 computation takes significant time, so the service is asynchronous. The
 service keeps the computed images in its own storage until the user
 downloads them; this is essentially the model of SIAP
-\[[std:siap](#std:siap)\].
+[@{std:siap}].
 
 The asynchronous image-service is a logical extension of a synchronous
 SIA service. Therefore it uses the REST binding of UWS.
@@ -940,7 +940,7 @@ images so the client has to download them *first*.
 
 ## [ADQL service with cursor]{#ADQLservice}
 
-ADQL \[[std:adql](#std:adql)\] can serve as a JDL. Consider an ADQL
+ADQL [@{std:adql}] can serve as a JDL. Consider an ADQL
 service that supports long-running queries as asynchronous operations.
 In general, the results of the query may be a large set of data. They
 may be too large to download comfortably. We might like to cache these
@@ -990,7 +990,7 @@ applications and a single implementation of the contract can be reused
 for all cases.
 
 AstroGrid's Common Execution Architecture (CEA)
-\[[harrison05](#harrison05)\] works in this way. It has just one service
+[@{harrison05}] works in this way. It has just one service
 contract for all applications (including ADQL services; the ADQL query
 is passed in the list of parameters). It has four implementations, one
 for each of the possible interfaces between the service and a kind of
@@ -1011,14 +1011,14 @@ execution.
 
 The JDL in CEA v2 is similar to that in CEA v1. It is a formal XML
 vocabulary for expressing choice of application and parameter lists
-\[[std:vocea](#std:vocea)\]. Parameters may be inputs or outputs of the
+[@{std:vocea}]. Parameters may be inputs or outputs of the
 job.
 
 To start a job, a document in this JDL is posted to the UWS. The
 document is sent in its native MIME-type, application/xml, so this is
 not an interface that can be driven directly from an HTML form, although
 it can be driven from the other markup such as XForms
-technology\[[std:xform](#std:xform)\].
+technology[@{std:xform}].
 
 The results of the job depend on the choice of application. They are all
 results whose identifiers and types are defined in the definition of the
