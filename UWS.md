@@ -72,7 +72,7 @@ Synchronous, stateless services, in short, do not scale well. The
 following examples illustrate situations in the VO in which synchronous,
 stateless services are inadequate.
 
-1.  An ADQL [@{std:adql}] service gives access to a large
+1.  An ADQL [@{ivoadoc:ADQL}] service gives access to a large
     object-catalogue. Most queries run in less than a minute, but some
     legitimate queries involve a full-table traverse and take hours or
     days. The service needs to run these special cases in a low-priority
@@ -84,12 +84,12 @@ stateless services are inadequate.
     Occasionally, a list of 10,000 images is sent in the expectation
     that the work will be finished over the weekend.
 
-3.  A cone-search [@{std:scs}] request on a rich catalogue
+3.  A cone-search [@{ivoadoc:ConeSearch}] request on a rich catalogue
     raises 10,000,000 rows of results, but the client is connected via a
     slow link and cannot read all the results in a reasonable time. The
     client needs the service to send the results into storage over a
     faster link. This could mean sending them to VOSpace
-    [@{std:vospace}], or simply holding them temporarily
+    [@{ivoadoc:VOSpace}], or simply holding them temporarily
     at the service until the user can retrieve them on a fast link. UWS
     provides a pattern for doing the latter.
 
@@ -169,9 +169,9 @@ must be computed, and that computation time takes longer than the normal
 expectation in an interactive web session. Additionally the UWS pattern
 allows a simple form of data sharing of the results of a job that is
 suitable for \"workflow\" situations and can be used by Data Access
-Services (currently Table Access Protocol [@{std:tap}], but
+Services (currently Table Access Protocol [@{ivoadoc:TAP}], but
 potentially by other DAL standards). It utilizes IVOA standards for
-security [@{std:ssoauth}] if it is desired that a
+security [@{ivoadoc:SSO}] if it is desired that a
 non-public UWS be created.
 
 # [Universal Worker Service Pattern (normative)]{#UWSpattern}
@@ -521,8 +521,8 @@ constraints;
 #### [Determining the Protocol Version]{#versioning}
 
 A client may determine the UWS protocol version of the server using VOSI
-mechanisms (see [@{std:vosi}] and
-[@{std:stdregext}]) where the standardID has the value
+mechanisms (see [@{ivoadoc:VOSI}] and
+[@{ivoadoc:StandardsRegExt}]) where the standardID has the value
 [ivo://ivoa.net/std/UWS#rest-1.1]{.xmlelement} for the REST interface of
 UWS 1.1 as defined in this document. UWS 1.0 did not explicitly define
 the standardID to be used, but if desired to use VOSI mechanisms with an
@@ -863,7 +863,7 @@ in the diagram) that is described further in section
 # [Security Considerations (normative)]{#security}
 
 A UWS should follow IVOA standards for security
-[@{std:ssoauth}] if it is desired that a non-public UWS
+[@{ivoadoc:SSO}] if it is desired that a non-public UWS
 be created. It is possible to imagine many different authorization
 policies that might be employed in an authenticated UWS, where
 particular groups of users have different permissions to create and view
@@ -902,7 +902,7 @@ Consider a service that computes images from archive data. The
 computation takes significant time, so the service is asynchronous. The
 service keeps the computed images in its own storage until the user
 downloads them; this is essentially the model of SIAP
-[@{std:siap}].
+[@{ivoadoc:SIA}].
 
 The asynchronous image-service is a logical extension of a synchronous
 SIA service. Therefore it uses the REST binding of UWS.
@@ -940,7 +940,7 @@ images so the client has to download them *first*.
 
 ## [ADQL service with cursor]{#ADQLservice}
 
-ADQL [@{std:adql}] can serve as a JDL. Consider an ADQL
+ADQL [@{ivoadoc:ADQL}] can serve as a JDL. Consider an ADQL
 service that supports long-running queries as asynchronous operations.
 In general, the results of the query may be a large set of data. They
 may be too large to download comfortably. We might like to cache these
@@ -1018,7 +1018,7 @@ To start a job, a document in this JDL is posted to the UWS. The
 document is sent in its native MIME-type, application/xml, so this is
 not an interface that can be driven directly from an HTML form, although
 it can be driven from the other markup such as XForms
-technology[@{std:xform}].
+technology[@{std:XFORM}].
 
 The results of the job depend on the choice of application. They are all
 results whose identifiers and types are defined in the definition of the
@@ -1139,9 +1139,12 @@ of this document.
 ```{.xml include="UWS.xsd"}
 ```
 
+::: {#refs}
+:::
 
-# References{#References -}
 
+
+# References
 
 [\[std:rfc2119\] Bradner, S.]{#std:rfc2119}
 
@@ -1158,17 +1161,6 @@ P. Leach, and T. Berners-Lee.]{#std:http}
 [Hypertext transfer protocol \--
 http/1.1](http://www.w3.org/Protocols/rfc2616/rfc2616.html). {rfc2616},
 June 1999.
-
-[\[std:vospace\] Matthew Graham, Dave Morris, and Guy
-Rixon.]{#std:vospace}
-
-[Vospace specification](http://www.ivoa.net/Documents/VOSpace/). {IVOA
-Recommendation}, 2009.
-
-[\[std:tap\] Patrick Dowler, Guy Rixon, Doug Tody.]{#std:tap}
-
-[Table Access Protocol](http://www.ivoa.net/Documents/TAP/). {IVOA
-Recommendation}, 2010.
 
 
 [\[fielding00\] Roy Thomas Fielding.]{#fielding00}
@@ -1190,17 +1182,6 @@ times]{#std:iso8601}
 
 International Organization for Standardization, 2004.
 
-[\[std:ssoauth\] {Grid and Web Services Working Group}, Guy Rixon and
-Matthew Graham, editors.]{#std:ssoauth}
-
-[IVOA single-sign-on profile: Authentication mechanisms version
-1.01](http://www.ivoa.net/Documents/latest/SSOAuthMech.html), 2008.
-
-[\[harrison05\] P. Harrison.]{#harrison05}
-
-[A proposal for a common execution
-architecture](http://www.ivoa.net/Documents/latest/CEA.html). {IVOA
-Note}, May 2005.
 
 [\[std:vocea\] Paul Harrison.]{#std:vocea}
 
@@ -1211,39 +1192,5 @@ http://astromatic.iap.fr/software/sextractor/.]{#sextractor}
 
 [SExtractor](http://astromatic.iap.fr/software/sextractor/). \[Online\].
 
-[\[std:adql\] Iñaki Ortiz, Jeff Lusted, Pat Dowler, Alexander Szalay,
-Yuji Shirasaki, Maria A. Nieto-Santisteba, Masatoshi Ohishi, William
-O\'Mullane, Pedro Osuna, the VOQL-TEG, and the VOQL Working Group, Pedro
-Osuna and Iñaki Ortiz, editors.]{#std:adql}
 
-[IVOA astronomical data query
-language](http://www.ivoa.net/Documents/latest/ConeSearch.html). {IVOA
-Recommendation}, 2008.
-
-[\[std:siap\] Doug Tody and Ray Plant, Paul Harrison,
-editor.]{#std:siap}
-
-[Simple image access
-specification](http://www.ivoa.net/Documents/latest/SIA.html). {IVOA
-Recommendation}, 2009.
-
-[\[std:scs\] Roy Williams, Robert Hanisch, Alex Szalay, and Raymond
-Plante, Raymond Plante, editor.]{#std:scs}
-
-[Simple cone
-search](http://www.ivoa.net/Documents/latest/ConeSearch.html). {IVOA
-Recommendation}, 2008.
-
-[\[std:vosi\] {Grid and Web Services Working Group}, Guy Rixon and
-Matthew Graham, editors.]{#std:vosi}
-
-[IVOA Support Interfaces Version
-1.0](http://www.ivoa.net/documents/VOSI/), 2008.
-
-[\[std:regext\] Paul Harrison, Douglas Burke, Ray Plante, Guy Rixon and
-Dave Morris]{#std:stdregext}
-
-[StandardsRegExt: a VOResource Schema Extension for Describing IVOA
-Standards, Version 1.0](http://www.ivoa.net/Documents/StandardsRegExt/),
-2012.
 
